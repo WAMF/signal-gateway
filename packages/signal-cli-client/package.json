@@ -1,0 +1,62 @@
+{
+  "name": "@wamf/signal-cli-client",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Signal client, bridge and envelope types for apps that talk to a signal-cli daemon.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WAMF/signal-gateway.git",
+    "directory": "packages/signal-cli-client"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "@wamf/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./fake": {
+      "@wamf/source": "./src/fake.ts",
+      "types": "./dist/fake.d.ts",
+      "import": "./dist/fake.js"
+    },
+    "./testing": {
+      "@wamf/source": "./src/testing.ts",
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    },
+    "./live-check": {
+      "@wamf/source": "./src/liveCheck.ts",
+      "types": "./dist/liveCheck.d.ts",
+      "import": "./dist/liveCheck.js"
+    },
+    "./attachment-rules": {
+      "@wamf/source": "./src/attachmentRules.ts",
+      "types": "./dist/attachmentRules.d.ts",
+      "import": "./dist/attachmentRules.js"
+    },
+    "./sender-name": {
+      "@wamf/source": "./src/senderName.ts",
+      "types": "./dist/senderName.d.ts",
+      "import": "./dist/senderName.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && bun build ./src/index.ts ./src/fake.ts ./src/testing.ts ./src/liveCheck.ts ./src/attachmentRules.ts ./src/senderName.ts --outdir dist --target node --format esm --splitting --packages external && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test --conditions @wamf/source ./src",
+    "live-check": "bun run scripts/live-check.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "typescript": "^7.0.2"
+  }
+}

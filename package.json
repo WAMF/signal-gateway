@@ -1,0 +1,20 @@
+{
+  "name": "signal",
+  "private": true,
+  "packageManager": "bun@1.4.4",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "bun run --filter '@wamf/signal-cli-client' build && bun run --filter '@wamf/signal-gateway' build",
+    "typecheck": "bun run --filter '*' typecheck",
+    "test": "bun run --filter '*' test",
+    "docs:check": "bunx typedoc --options typedoc.signal-cli-client.json --tsconfig packages/signal-cli-client/tsconfig.json packages/signal-cli-client/src/index.ts packages/signal-cli-client/src/fake.ts packages/signal-cli-client/src/testing.ts packages/signal-cli-client/src/liveCheck.ts packages/signal-cli-client/src/attachmentRules.ts packages/signal-cli-client/src/senderName.ts --emit none --validation.notDocumented --treatWarningsAsErrors --readme none && bunx typedoc --options typedoc.signal-gateway.json --tsconfig packages/signal-gateway/tsconfig.json packages/signal-gateway/src/index.ts packages/signal-gateway/src/testing.ts --emit none --validation.notDocumented --treatWarningsAsErrors --readme none"
+  },
+  "devDependencies": {
+    "typedoc": "0.28.20"
+  },
+  "patchedDependencies": {
+    "typedoc@0.28.20": "patches/typedoc@0.28.20.patch"
+  }
+}

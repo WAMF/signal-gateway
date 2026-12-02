@@ -1,0 +1,49 @@
+name: Release
+
+# This repo ships source only. It publishes no package and no image to any registry. A client
+# pins this repo by a git tag `vX.Y.Z` and builds what it needs from that source.
+# So a tag publishes nothing. The `release-gate` job checks that the tag marks a checked version: it refuses unless the tag
+# equals the repo version, CHANGELOG.md has an entry for it, the tagged commit is on `main`, and the CI run of the push to
+# `main` for that commit is green. A red gate means that the tag must not be used as a pin. Nothing in this file runs on a
+# branch push or a pull request: the only trigger is a version tag.
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release-gate:
+    name: release-gate
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - name: tag equals the repo version; CHANGELOG entry; MIT; not publishable
+        id: check
+        run: bun scripts/release-check.ts --tag "$GITHUB_REF_NAME"
+      - name: tagged commit is on main
+        run: |
+          git fetch --no-tags origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "release: $GITHUB_SHA is not on main" >&2; exit 1; }
+      - name: CI is green for this commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/ci-green.sh "$GITHUB_REPOSITORY" "$GITHUB_SHA"
+

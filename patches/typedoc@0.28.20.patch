@@ -1,0 +1,21 @@
+diff --git a/package.json b/package.json
+index 0a062cc..8abdf0f 100644
+--- a/package.json
++++ b/package.json
+@@ -45,7 +45,8 @@
+     "lunr": "^2.3.9",
+     "markdown-it": "^14.3.0",
+     "minimatch": "^10.2.5",
+-    "yaml": "^2.9.0"
++    "yaml": "^2.9.0",
++    "typescript": "^5.9.0"
+   },
+   "peerDependencies": {
+     "typescript": "5.0.x || 5.1.x || 5.2.x || 5.3.x || 5.4.x || 5.5.x || 5.6.x || 5.7.x || 5.8.x || 5.9.x || 6.0.x"
+@@ -136,4 +137,4 @@
+     "build:prod": "hereby build:prod",
+     "lint": "hereby lint"
+   }
+-}
+\ No newline at end of file
++}

@@ -1,0 +1,10 @@
+{
+  "name": "signal-consumer-check",
+  "private": true,
+  "type": "module",
+  "description": "CI only. Installs the packed @wamf/signal-cli-client and @wamf/signal-gateway and checks them as a Convex backend uses them.",
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~5.8.3"
+  }
+}

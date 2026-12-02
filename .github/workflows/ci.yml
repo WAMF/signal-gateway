@@ -1,0 +1,87 @@
+name: CI
+
+# Job names are stable on purpose: `check`, `contract` and `consumer` are the required checks on `main`.
+# Rename a job only together with the branch protection.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          # Bun is pinned once, in the `packageManager` field of the root package.json.
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun run test
+      - run: bun run build
+      # One version for the repo, the MIT licence, and a CHANGELOG entry for the version (release from a tag).
+      - run: bun test ./scripts
+      - run: bun scripts/release-check.ts
+
+  contract:
+    name: contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # The contract suite runs once in each `directMessages` mode. Keep the job name `contract`.
+      - name: contract suite (directMessages false)
+        env:
+          DIRECT_MESSAGES: "false"
+        run: bun test --conditions @wamf/source packages/signal-gateway/src/fakeAdapter.test.ts packages/signal-gateway/src/contract.test.ts packages/signal-gateway/src/directMessages.test.ts
+      - name: contract suite (directMessages true)
+        env:
+          DIRECT_MESSAGES: "true"
+        run: bun test --conditions @wamf/source packages/signal-gateway/src/fakeAdapter.test.ts packages/signal-gateway/src/contract.test.ts packages/signal-gateway/src/directMessages.test.ts
+
+  consumer:
+    name: consumer
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      # Packs both packages and checks the tarballs in a TypeScript 5.8 project with a Convex-style tsconfig.
+      - run: ./consumer/check.sh
+
+  image:
+    name: image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      # Builds the example image. No push: the repo ships source only and publishes no image.
+      - name: build the example image
+        run: |
+          VERSION="$(bun -e 'console.log(require("./packages/signal-gateway/package.json").version)')"
+          docker build -f runtime/Dockerfile --build-arg VERSION="$VERSION" \
+            -t "signal-gateway:$VERSION" -t signal-gateway:ci .
+      # Starts the image with the smoke adapter and the real signal-cli: one cell, then a second cell in the same container.
+      - name: smoke test
+        run: runtime/smoke/run.sh signal-gateway:ci

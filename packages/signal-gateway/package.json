@@ -1,0 +1,45 @@
+{
+  "name": "@wamf/signal-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Signal gateway core behind the ConnectorAdapter contract, and the signal-gateway command.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WAMF/signal-gateway.git",
+    "directory": "packages/signal-gateway"
+  },
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "@wamf/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./testing": {
+      "@wamf/source": "./src/testing.ts",
+      "types": "./dist/testing.d.ts",
+      "import": "./dist/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && bun build ./src/index.ts ./src/testing.ts --outdir dist --target node --format esm --splitting --packages external && tsc -p tsconfig.build.json && bun build ./src/runtime/main.ts ./src/runtime/healthcheck.ts --outdir dist/bin --target bun --format esm --conditions @wamf/source",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "bun test --conditions @wamf/source ./src"
+  },
+  "dependencies": {
+    "@wamf/signal-cli-client": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "typescript": "^7.0.2"
+  },
+  "bin": {
+    "signal-gateway": "./dist/bin/main.js",
+    "signal-gateway-healthcheck": "./dist/bin/healthcheck.js"
+  }
+}

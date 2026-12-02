@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ES2021", "DOM"]
+  },
+  "include": ["./**/*"],
+  "exclude": ["./node_modules", "./convex/_generated/**"]
+}

@@ -1,0 +1,23 @@
+# signal-gateway
+
+> TypeScript building blocks for a Signal messenger gateway: a client for a signal-cli daemon (@wamf/signal-cli-client) and a gateway core behind an adapter interface (@wamf/signal-gateway). Source only, MIT licence, pinned by git tag.
+
+## Docs
+
+- [README](README.md): purpose, install, quick start, limits, API entry points, release
+- [Runtime](runtime/README.md): the signal-gateway command, example Dockerfile, environment, volume layout
+- [@wamf/signal-cli-client](packages/signal-cli-client/README.md): client behaviour and send rules
+- [@wamf/signal-gateway](packages/signal-gateway/README.md): gateway core and adapter contract
+- [CHANGELOG](CHANGELOG.md): versions and contract changes
+- [AGENTS](AGENTS.md): rules and commands for coding agents
+
+## Key files
+
+- [ConnectorAdapter interface](packages/signal-gateway/src/adapter.ts)
+- [Contract suite and fake adapter](packages/signal-gateway/src/testing.ts)
+- [Public types](packages/signal-cli-client/src/types.ts)
+
+## Optional
+
+- [Security policy](SECURITY.md)
+- [Contributing](CONTRIBUTING.md)
